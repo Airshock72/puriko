@@ -15,9 +15,9 @@
 .theme-half { transform-origin: 50% 50%; transition: rotate 0.4s var(--ease-knife); }
 [data-theme='dark'] .theme-half { rotate: 180deg; }
 
-.pie-knife { opacity: 1; transform: scaleX(0); transform-origin: 0 0; }
+.pie-knife { opacity: 0; }
 /* Set before first paint, so the pie starts whole. The first cut removes it, and so does a timer. */
-.is-uncut .pie-slice { transform: none; }
+.is-uncut :is(.pie-slice, .pie-shade) { transform: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .knife-in { animation: knife-cut 0.5s var(--ease-knife); }

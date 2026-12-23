@@ -7,6 +7,8 @@ import type { Filling, SizeId } from 'src/data/menu'
 
 const RADIUS = 46
 const REACH = 52
+/** Half the length of a knife line: it runs just past the crust on both sides. */
+const KNIFE = 49
 const GAP = 1.6
 const SERVED_GAP = 7
 /** Drawing units per centimetre, so both squares share one scale. */
@@ -27,16 +29,24 @@ const getSlice = (index: number, count: number) => {
 
 const RoundPie = ({ filling, count }: { filling: Filling; count: number }) => {
   const id = useId()
-  return Array.from({ length: count }, (_, index) => {
-    const { path, offset } = getSlice(index, count)
-    return (
-      <g key={index} className='pie-slice' transform={`translate(${offset})`}>
-        <clipPath id={`${id}-${index}`}><path d={path} /></clipPath>
-        <image href={asset(`images/${filling}-round-shade.webp`)} x={-RADIUS} y={-RADIUS} width={2 * RADIUS} height={2 * RADIUS} transform='translate(0.7 1.5)' clipPath={`url(#${id}-${index})`} />
-        <image href={asset(`images/${filling}-round-1100.avif`)} x={-RADIUS} y={-RADIUS} width={2 * RADIUS} height={2 * RADIUS} clipPath={`url(#${id}-${index})`} />
-      </g>
-    )
-  })
+  const slices = Array.from({ length: count }, (_, index) => ({ ...getSlice(index, count), clip: `${id}-${index}` }))
+  const image = { x: -RADIUS, y: -RADIUS, width: 2 * RADIUS, height: 2 * RADIUS }
+  // All shadows lie under all slices, so no slice throws a shadow over its neighbour
+  return (
+    <>
+      {slices.map(({ path, clip }) => <clipPath key={clip} id={clip}><path d={path} /></clipPath>)}
+      {slices.map(({ offset, clip }) => (
+        <g key={clip} className='pie-shade' transform={`translate(${offset})`}>
+          <image href={asset(`images/${filling}-round-shade.webp`)} {...image} transform='translate(0.7 1.5)' clipPath={`url(#${clip})`} />
+        </g>
+      ))}
+      {slices.map(({ offset, clip }) => (
+        <g key={clip} className='pie-slice' transform={`translate(${offset})`}>
+          <image href={asset(`images/${filling}-round-1100.avif`)} {...image} clipPath={`url(#${clip})`} />
+        </g>
+      ))}
+    </>
+  )
 }
 
 const SquarePie = ({ filling, side }: { filling: Filling; side: number }) => {
@@ -71,9 +81,11 @@ export const PieStage = ({ filling, size }: { filling: Filling; size: SizeId }) 
       const timeline = gsap.timeline()
       if (isRound(size)) {
         timeline
-          .fromTo('.pie-knife', { scaleX: 0 }, { scaleX: 1, duration: DURATION.knife, ease: EASE.knife, stagger: 0.07 })
-          .from('.pie-slice', { x: 0, y: 0, duration: DURATION.part, ease: EASE.part, stagger: 0.02 }, '-=0.12')
-          .to('.pie-knife', { opacity: 0, duration: 0.2 }, '<')
+          .fromTo('.pie-knife', { attr: { width: 0 }, opacity: 1 }, { attr: { width: 2 * KNIFE }, duration: DURATION.knife, ease: EASE.knife, stagger: 0.07 })
+          .addLabel('part', '-=0.12')
+          .from('.pie-shade', { x: 0, y: 0, duration: DURATION.part, ease: EASE.part, stagger: 0.02 }, 'part')
+          .from('.pie-slice', { x: 0, y: 0, duration: DURATION.part, ease: EASE.part, stagger: 0.02 }, 'part')
+          .to('.pie-knife', { opacity: 0, duration: 0.2 }, 'part')
       } else {
         timeline
           .from('.pie-whole', { scale: 0.86, transformOrigin: '50% 50%', duration: DURATION.part, ease: EASE.part })
@@ -96,7 +108,7 @@ export const PieStage = ({ filling, size }: { filling: Filling; size: SizeId }) 
             <RoundPie key={`${filling}${size}`} filling={filling} count={count} />
             {Array.from({ length: count / 2 }, (_, index) => (
               <g key={`${size}-${index}`} transform={`rotate(${index * 360 / count - 90})`}>
-                <rect className='pie-knife fill-ground' x='-54' y='-0.35' width='108' height='0.7' />
+                <rect className='pie-knife fill-ground' x={-KNIFE} y='-0.35' width={2 * KNIFE} height='0.7' />
               </g>
             ))}
           </>
