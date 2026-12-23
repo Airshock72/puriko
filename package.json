@@ -11,7 +11,8 @@
     "build": "vite build && vite build --ssr src/prerender.tsx --outDir node_modules/.tmp/prerender && node tools/prerender.ts",
     "typecheck": "tsc -b",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npm run lint && npm run typecheck && npm run build && node tools/deploy.ts"
   },
   "overrides": {
     "eslint-plugin-react": {

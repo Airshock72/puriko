@@ -47,6 +47,7 @@ Open the address shown in the terminal, usually http://localhost:5173/puriko/.
 | `npm run preview` | Serves the built site |
 | `npm run typecheck` | Checks the types |
 | `npm run lint` | Checks the code style and accessibility rules |
+| `npm run deploy` | Checks, builds and publishes the site |
 
 ## Folders
 
@@ -59,7 +60,7 @@ src/
   modules/         header, footer, home, menu, order and 404
   router/          the routes
   styles/          theme colours, components and page transitions
-tools/             writes the final HTML files after a build
+tools/             writes the final HTML files and publishes the site
 ```
 
 ## Editing content
@@ -89,7 +90,13 @@ If the site address changes, also update `public/robots.txt`.
 
 ## Deployment
 
-Every push to `main` runs lint, type-check and build, then deploys to GitHub Pages. In the repository settings, **Pages > Source** must be set to **GitHub Actions**.
+```bash
+npm run deploy
+```
+
+This runs lint, type-check and build, then publishes `dist/` as a new commit on the `gh-pages` branch. Pushing to `main` alone does not update the site.
+
+In the repository settings, **Pages > Source** must be **Deploy from a branch**, with `gh-pages` and `/ (root)`.
 
 ## Credits
 
