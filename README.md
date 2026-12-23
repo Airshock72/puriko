@@ -6,18 +6,21 @@ A website for Puriko (პურიკო), a bakery in Didube, Tbilisi, that sel
 
 > This is a demo version and is not the official website of the business.
 
-Developed by **Gela Lomidze**.
+Developed by [**Gela Lomidze**](https://www.linkedin.com/in/gela-lomidze-b11b44206/).
 
 ![The Puriko home page](docs/screenshot.jpg)
 
 ## Features
 
 - **Size picker:** choose a filling and a size, and a photo of the real pie is cut into 4, 6 or 8 slices, or shown to scale at 25 or 33 cm
+- **Pies in motion:** a small khachapuri rolls across the screen as you scroll, pies beside the content turn and split into slices, and the back-to-top button is a pie slice
+- **Evening storefront:** neon opening hours, an open sign that follows the real hours, and the logo as a neon sign
 - **Full menu** with ingredients, regular prices and discounts
-- **WhatsApp order form** for pickup or delivery, checked against the opening hours
+- **WhatsApp order form** for pickup or delivery, with photos in the item list and only the days and times when the bakery is open
 - **Georgian and English**, each with its own address, and a language switch that keeps your place on the page
 - **Light and dark themes**, with the choice remembered
 - **Opening hours** with a live "open now" status in Tbilisi time
+- **SEO:** canonical and language links, sitemap, sharing tags, and structured data for the bakery, its hours and the full menu with prices
 - Every page is built as complete HTML, so it can be read without JavaScript
 - Reduced motion, keyboard and screen reader support
 
