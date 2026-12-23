@@ -23,6 +23,7 @@ interface PickerProps {
 /** A select with its own look. Focus stays on the button, as the ARIA "select-only combobox" pattern asks. */
 export const Picker = ({ id, labelId, placeholder, groups, value, onChange, name, icon, columns = 1, invalid, errorId }: PickerProps) => {
   const [isOpen, setIsOpen] = useState(false)
+  const [wasOpened, setWasOpened] = useState(false)
   const [active, setActive] = useState(0)
   const root = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
@@ -56,6 +57,7 @@ export const Picker = ({ id, labelId, placeholder, groups, value, onChange, name
 
   const open = () => {
     setActive(Math.max(0, options.findIndex(option => option.value === value)))
+    setWasOpened(true)
     setIsOpen(true)
   }
 
@@ -115,12 +117,12 @@ export const Picker = ({ id, labelId, placeholder, groups, value, onChange, name
         className='field flex items-center gap-3 text-left'
       >
         {icon}
-        <span id={`${id}-value`} className={`min-w-0 flex-1 truncate ${selected ? 'font-semibold' : 'text-soft'}`}>{selected?.label ?? placeholder}</span>
+        <span id={`${id}-value`} className={`min-w-0 flex-1 truncate ${selected ? 'font-semibold' : 'text-soft'}`}><span key={value} className='swap-in'>{selected?.label ?? placeholder}</span></span>
         <svg viewBox='0 0 24 24' aria-hidden className='picker-arrow'><path d='M6 9l6 6 6-6' /></svg>
       </button>
       {name && <input type='hidden' name={name} value={selected?.value ?? ''} />}
       <div ref={list} id={`${id}-list`} role='listbox' aria-labelledby={labelId} hidden={!isOpen} className='picker-list'>
-        {isOpen && groups.map(group => (
+        {wasOpened && groups.map(group => (
           <div key={group.id} role={group.label ? 'group' : 'presentation'} aria-label={group.label}>
             {group.label && <p aria-hidden className='picker-group'>{group.label}</p>}
             <div role='presentation' className='grid gap-1' style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>

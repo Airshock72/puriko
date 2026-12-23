@@ -55,8 +55,8 @@ export const Header = () => {
             onClick={() => setIsOpen(open => !open)}
             className='grid size-11 place-items-center rounded-full hover:bg-ink/10 md:hidden'
           >
-            <svg viewBox='0 0 24 24' aria-hidden className='size-6 stroke-current' strokeWidth='2.2' strokeLinecap='round'>
-              <path d={isOpen ? 'M5 5l14 14M19 5L5 19' : 'M3 7h18M3 12h18M3 17h18'} />
+            <svg viewBox='0 0 24 24' aria-hidden className='menu-icon size-6 stroke-current' strokeWidth='2.2' strokeLinecap='round'>
+              <path d='M3 7h18' /><path d='M3 12h18' /><path d='M3 17h18' />
             </svg>
           </button>
         </div>

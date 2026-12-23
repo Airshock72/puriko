@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
+import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MOTION_OK } from 'src/core/motion'
 
 const EVENT = 'puriko:theme'
 const isDark = () => document.documentElement.dataset.theme === 'dark'
@@ -8,8 +10,7 @@ const subscribe = (onChange: () => void) => {
   return () => window.removeEventListener(EVENT, onChange)
 }
 
-const toggle = () => {
-  const next = isDark() ? 'light' : 'dark'
+const apply = (next: 'light' | 'dark') => {
   document.documentElement.dataset.theme = next
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#4b1824' : '#f3bdc8')
   try {
@@ -18,6 +19,24 @@ const toggle = () => {
     // Storage can be blocked: the choice then lasts until the page closes
   }
   window.dispatchEvent(new Event(EVENT))
+}
+
+/** The new theme spreads over the page in a circle that starts at the button. */
+const toggle = (event: MouseEvent<HTMLButtonElement>) => {
+  const next = isDark() ? 'light' : 'dark'
+  const root = document.documentElement
+  if (!('startViewTransition' in document) || !window.matchMedia(MOTION_OK).matches) {
+    apply(next)
+    return
+  }
+  const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
+  const x = left + width / 2
+  const y = top + height / 2
+  root.style.setProperty('--wave-x', `${x}px`)
+  root.style.setProperty('--wave-y', `${y}px`)
+  root.style.setProperty('--wave-r', `${Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))}px`)
+  root.classList.add('theme-wave')
+  void document.startViewTransition(() => apply(next)).finished.finally(() => root.classList.remove('theme-wave'))
 }
 
 export const ThemeToggle = () => {

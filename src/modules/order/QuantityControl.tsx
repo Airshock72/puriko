@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ItemId } from 'src/data/menu'
 import { useOrder } from './context'
@@ -10,6 +10,7 @@ export const QuantityControl = ({ id, prominent = false }: { id: ItemId; promine
   const quantity = getQuantity(id)
   const name = t($ => $.items[id])
   const root = useRef<HTMLDivElement>(null)
+  const [isTouched, setIsTouched] = useState(false)
   const hadFocus = useRef(false)
 
   // The pressed button is replaced when the quantity crosses zero, so focus moves to its successor
@@ -20,6 +21,7 @@ export const QuantityControl = ({ id, prominent = false }: { id: ItemId; promine
 
   const update = (by: number) => {
     hadFocus.current = quantity + by === 0 || quantity === 0
+    setIsTouched(true)
     change(id, by)
   }
 
@@ -27,14 +29,14 @@ export const QuantityControl = ({ id, prominent = false }: { id: ItemId; promine
     <div ref={root} className='shrink-0'>
       {quantity === 0
         ? (
-          <button type='button' data-more onClick={() => update(1)} aria-label={t($ => $.actions.addNamed, { name })} className={prominent ? 'button button-action' : 'button button-quiet'}>
+          <button type='button' data-more onClick={() => update(1)} aria-label={t($ => $.actions.addNamed, { name })} className={`button ${prominent ? 'button-action' : 'button-quiet'} ${isTouched ? 'pop-in' : ''}`}>
             {t($ => $.actions.add)}
           </button>
         )
         : (
-          <div className='flex items-center rounded-full bg-action text-on-action'>
+          <div className={`stepper ${isTouched ? 'pop-in' : ''}`}>
             <button type='button' onClick={() => update(-1)} aria-label={t($ => $.actions.less, { name })} className='grid size-11 place-items-center rounded-full text-xl font-semibold'>−</button>
-            <span aria-live='polite' className='min-w-6 text-center font-extrabold tabular-nums'>{quantity}</span>
+            <span aria-live='polite' className='min-w-6 text-center font-extrabold tabular-nums'><span key={quantity} className='count-in'>{quantity}</span></span>
             <button type='button' data-more onClick={() => update(1)} aria-label={t($ => $.actions.more, { name })} className='grid size-11 place-items-center rounded-full text-xl font-semibold'>+</button>
           </div>
         )}

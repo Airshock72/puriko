@@ -34,6 +34,7 @@
   --text-price--line-height: 1.1;
 
   --ease-knife: cubic-bezier(0.7, 0, 0.2, 1);
+  --ease-slide: cubic-bezier(0.3, 1.25, 0.4, 1);
 }
 
 :root { color-scheme: light; }

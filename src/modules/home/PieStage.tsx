@@ -63,6 +63,7 @@ const SquarePie = ({ filling, side }: { filling: Filling; side: number }) => {
 export const PieStage = ({ filling, size }: { filling: Filling; size: SizeId }) => {
   const { t } = useTranslation()
   const stage = useRef<SVGSVGElement>(null)
+  const isFirst = useRef(true)
   const count = Number(size)
   const name = t($ => $.items[getPieId(filling, size)])
 
@@ -70,6 +71,9 @@ export const PieStage = ({ filling, size }: { filling: Filling; size: SizeId }) 
     gsap.matchMedia().add(MOTION_OK, () => {
       document.documentElement.classList.remove('is-uncut')
       const timeline = gsap.timeline()
+      // The new pie turns into place. Not on the first load, where it must be visible at once
+      if (!isFirst.current) gsap.from('.pie-body', { rotation: -24, scale: 0.88, svgOrigin: '0 0', duration: DURATION.part, ease: EASE.settle })
+      isFirst.current = false
       if (isRound(size)) {
         timeline
           .fromTo('.pie-ray', { attr: { x: 0, width: 0 }, opacity: 0.9 }, { attr: { x: -RAY, width: 2 * RAY }, duration: 0.7, ease: EASE.settle, stagger: 0.07 }, 0)
@@ -103,7 +107,7 @@ export const PieStage = ({ filling, size }: { filling: Filling; size: SizeId }) 
                 <rect className='pie-ray' x={-RAY} y='-0.25' width={2 * RAY} height='0.5' />
               </g>
             ))}
-            <RoundPie key={`${filling}${size}`} filling={filling} count={count} />
+            <g className='pie-body'><RoundPie key={`${filling}${size}`} filling={filling} count={count} /></g>
             {Array.from({ length: count / 2 }, (_, index) => (
               <g key={`${size}-${index}`} transform={`rotate(${index * 360 / count - 90})`}>
                 <rect className='pie-knife fill-ground' x={-KNIFE} y='-0.35' width={2 * KNIFE} height='0.7' />

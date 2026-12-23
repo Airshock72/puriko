@@ -6,6 +6,6 @@ export const Field = ({ id, label, error, className = '', icon, children }: Fiel
   <div className={className}>
     <label id={`${id}-label`} htmlFor={id} className='mb-1.5 block font-semibold'>{label}</label>
     {icon ? <div className='field-with-icon'>{icon}{children}</div> : children}
-    {error && <p id={`${id}-error`} className='mt-1.5 text-sm font-semibold text-danger'>{error}</p>}
+    {error && <p id={`${id}-error`} className='swap-in mt-1.5 text-sm font-semibold text-danger'>{error}</p>}
   </div>
 )

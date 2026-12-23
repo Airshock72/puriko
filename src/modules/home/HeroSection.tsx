@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Price } from 'src/core/components/Price'
+import { useSlidingThumb } from 'src/core/motion/useSlidingThumb'
 import { getPieId, SIZES } from 'src/data/menu'
 import type { Filling, SizeId } from 'src/data/menu'
 import { QuantityControl } from 'src/modules/order/QuantityControl'
@@ -14,6 +15,8 @@ export const HeroSection = () => {
   const [filling, setFilling] = useState<Filling>('khachapuri')
   const [size, setSize] = useState<SizeId>('6')
   const id = getPieId(filling, size)
+  const fillings = useSlidingThumb<HTMLDivElement>(filling)
+  const sizes = useSlidingThumb<HTMLDivElement>(size)
   const isSquare = size === '25' || size === '33'
 
   return (
@@ -29,7 +32,7 @@ export const HeroSection = () => {
         <div className='hero-controls'>
           <fieldset>
             <legend className='sr-only'>{t($ => $.hero.filling)}</legend>
-            <div className='flex gap-6'>
+            <div ref={fillings} className='thumb-line flex gap-6'>
               {FILLINGS.map(option => (
                 <label key={option} className='filling-option'>
                   <input type='radio' name='filling' value={option} checked={filling === option} onChange={() => setFilling(option)} className='sr-only' />
@@ -41,7 +44,7 @@ export const HeroSection = () => {
 
           <fieldset className='mt-4'>
             <legend className='sr-only'>{t($ => $.hero.size)}</legend>
-            <div className='flex max-w-md gap-1.5'>
+            <div ref={sizes} className='thumb-tile flex max-w-md gap-1.5'>
               {SIZES.map(option => (
                 <label key={option} className='size-option'>
                   <input type='radio' name='size' value={option} checked={size === option} onChange={() => setSize(option)} className='sr-only' />
@@ -53,7 +56,7 @@ export const HeroSection = () => {
             </div>
           </fieldset>
           <p className='mt-3 min-h-12 max-w-md text-sm text-soft'>
-            {t($ => isSquare ? $.hero.square : $.hero.round)}. {isSquare && t($ => $.hero.scale)}
+            <span key={String(isSquare)} className='swap-in'>{t($ => isSquare ? $.hero.square : $.hero.round)}. {isSquare && t($ => $.hero.scale)}</span>
           </p>
 
           <div className='mt-2 flex max-w-md flex-wrap items-center justify-between gap-4'>

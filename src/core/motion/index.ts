@@ -10,10 +10,10 @@ export const DURATION = { knife: 0.4, part: 0.6, settle: 0.8 } as const
 
 export { gsap, ScrollTrigger, useGSAP }
 
-/** Measures every scroll animation again when the page changes height: styles, fonts, language or a longer order. */
+/** Measures every scroll animation again once the page height has settled: styles, fonts, language or a longer order. */
 export const watchPageHeight = () => {
   let height = 0
-  const refresh = gsap.delayedCall(0.15, () => { ScrollTrigger.refresh() }).pause()
+  const refresh = gsap.delayedCall(0.6, () => { ScrollTrigger.refresh() }).pause()
   const observer = new ResizeObserver(([entry]) => {
     if (Math.abs(entry.contentRect.height - height) < 1) return
     height = entry.contentRect.height

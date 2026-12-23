@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { AnimatedPrice } from 'src/core/components/AnimatedPrice'
 import { AppImage } from 'src/core/components/AppImage'
 import { EdgePie } from 'src/core/components/EdgePie'
 import { ExternalLink } from 'src/core/components/ExternalLink'
+import { Fold } from 'src/core/components/Fold'
 import { Picker } from 'src/core/components/Picker'
 import { SliceTitle } from 'src/core/components/SliceTitle'
 import { getTbilisiNow } from 'src/core/helpers/clock'
@@ -22,6 +24,7 @@ import { ICONS } from './icons'
 import { buildMessage, getWhatsAppUrl } from './message'
 import { QuantityControl } from './QuantityControl'
 import { getTimes } from './slots'
+import { useLeavingLines } from './useLeavingLines'
 import { getHoursOn, readFields, validate } from './validation'
 import type { FieldName, Method, OrderErrors } from './validation'
 
@@ -32,6 +35,7 @@ export const OrderSection = () => {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const { lines, count, total, change } = useOrder()
+  const shownLines = useLeavingLines(lines)
   const now = useTbilisiNow()
   const [method, setMethod] = useState<Method>('pickup')
   const [errors, setErrors] = useState<OrderErrors>({})
@@ -100,17 +104,21 @@ export const OrderSection = () => {
         <form noValidate onSubmit={submit} onInput={event => clearError((event.target as HTMLInputElement).name)} className='mt-10 grid gap-12 lg:grid-cols-2 lg:gap-20'>
           <div>
             <h3 className='text-xl font-extrabold'>{t($ => $.order.items)}</h3>
-            {lines.length === 0
-              ? <p className='mt-3 text-soft'>{t($ => $.order.empty)}</p>
+            {shownLines.length === 0
+              ? <p className='swap-in mt-3 text-soft'>{t($ => $.order.empty)}</p>
               : (
                 <ul className='mt-1'>
-                  {lines.map(({ id, quantity }) => (
-                    <li key={id} className='menu-row'>
-                      <div className='min-w-0 flex-1'>
-                        <p className='font-semibold'>{t($ => $.items[id])}</p>
-                        <p className='text-soft tabular-nums'>{formatPrice(getItem(id).price * quantity, locale)}</p>
+                  {shownLines.map(({ id, quantity, isLeaving }) => (
+                    <li key={id} data-open={!isLeaving} inert={isLeaving} className='fold fold-enter'>
+                      <div>
+                        <div className='menu-row'>
+                          <div className='min-w-0 flex-1'>
+                            <p className='font-semibold'>{t($ => $.items[id])}</p>
+                            <p className='text-soft tabular-nums'><AnimatedPrice value={getItem(id).price * quantity} /></p>
+                          </div>
+                          <QuantityControl id={id} />
+                        </div>
                       </div>
-                      <QuantityControl id={id} />
                     </li>
                   ))}
                 </ul>
@@ -128,15 +136,15 @@ export const OrderSection = () => {
                 errorId={getError('items') && 'order-items-error'}
               />
             </Field>
-            {count > 0 && (
-              <div className='mt-6'>
+            <Fold isOpen={count > 0}>
+              <div className='pt-6'>
                 <p className='flex items-baseline justify-between gap-4 text-2xl font-extrabold'>
                   <span>{t($ => $.order.total)}</span>
-                  <span className='tabular-nums'>{formatPrice(total, locale)}</span>
+                  <span className='tabular-nums'><AnimatedPrice value={total} /></span>
                 </p>
                 <p className='mt-1 text-sm text-soft'>{t($ => $.order.totalNote)}</p>
               </div>
-            )}
+            </Fold>
           </div>
 
           <div className='grid content-start gap-5 sm:grid-cols-2'>
@@ -152,11 +160,11 @@ export const OrderSection = () => {
                 ))}
               </div>
             </fieldset>
-            {method === 'delivery' && (
-              <Field id='order-address' label={t($ => $.order.address)} error={getError('address')} icon={ICONS.address} className='sm:col-span-2'>
+            <Fold isOpen={method === 'delivery'} className='fold-in-grid sm:col-span-2'>
+              <Field id='order-address' label={t($ => $.order.address)} error={getError('address')} icon={ICONS.address}>
                 <input {...getProps('address')} type='text' autoComplete='street-address' maxLength={200} />
               </Field>
-            )}
+            </Fold>
             <div className='sm:col-span-2'><DayPicker now={now} value={date} onChange={setDate} error={getError('date')} /></div>
             <Field id='order-time' label={t($ => $.order.time)} error={getError('time')} className='sm:col-span-2'>
               <Picker

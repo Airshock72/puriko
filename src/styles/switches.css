@@ -1,0 +1,54 @@
+/* How controls move between their states. Everything here is off when the visitor asks for less motion. */
+@layer components {
+  [data-thumb] { position: relative; }
+  [data-thumb]::before { content: ''; position: absolute; left: 0; top: 0; width: var(--thumb-w); height: var(--thumb-h); translate: var(--thumb-x) var(--thumb-y); pointer-events: none; }
+  [data-thumb='off']::before { opacity: 0; scale: 0.6; }
+  [data-thumb] > label { position: relative; }
+
+  .thumb-tile[data-thumb]::before { border-radius: 0.85rem; background: var(--color-ink); box-shadow: 0 0 0 2px var(--color-neon), 0 0 1.25rem color-mix(in srgb, var(--color-neon) 45%, transparent); }
+  .thumb-tile[data-thumb='on'] > label:has(:checked) { background: none; box-shadow: none; }
+  .thumb-line[data-thumb]::before { height: 4px; translate: var(--thumb-x) calc(var(--thumb-y) + var(--thumb-h) - 4px); border-radius: 4px; background: var(--color-action); }
+  .thumb-line[data-thumb='on'] > label:has(:checked) { border-color: transparent; }
+
+  .swap-in, .count-in { display: inline-block; }
+  p.swap-in { display: block; }
+  .stepper { display: flex; align-items: center; border-radius: 999px; background: var(--color-action); color: var(--color-on-action); }
+
+  .fold { display: grid; grid-template-rows: 0fr; opacity: 0; }
+  .fold > div { min-height: 0; overflow: hidden; }
+  .fold[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+  /* Open content may show its focus glow outside the box. */
+  .fold[data-open='true'] > div { overflow: visible; }
+  /* A closed fold inside a grid also takes back the gap. */
+  .fold-in-grid[data-open='false'] { margin-bottom: -1.25rem; }
+
+  .menu-icon > path { transform-box: view-box; transform-origin: 50% 50%; }
+  [aria-expanded='true'] > .menu-icon > path:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+  [aria-expanded='true'] > .menu-icon > path:nth-child(2) { transform: scaleX(0); }
+  [aria-expanded='true'] > .menu-icon > path:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-thumb]::before { transition: translate 0.45s var(--ease-slide), width 0.45s var(--ease-slide), height 0.3s, opacity 0.25s, scale 0.35s var(--ease-slide); }
+  :is(.size-option, .day-option, .filling-option) { transition: color 0.3s, background-color 0.3s, box-shadow 0.3s, scale 0.2s; }
+  .size-option > svg { transition: rotate 0.6s var(--ease-slide), scale 0.4s var(--ease-slide); }
+  .size-option:has(:checked) > svg { rotate: 180deg; scale: 1.12; }
+  .method-option .field-icon { transition: stroke 0.25s, translate 0.4s var(--ease-slide); }
+  .method-option:has(:checked) .field-icon { translate: 0 -2px; }
+  :is(.button, .size-option, .day-option, .method-option, .stepper button, .picker-option):active { scale: 0.94; }
+  .button { transition: background-color 0.2s, color 0.2s, scale 0.2s; }
+  .stepper button { transition: scale 0.15s; }
+
+  .swap-in { animation: swap-in 0.35s var(--ease-slide); }
+  .pop-in { animation: pop-in 0.35s var(--ease-slide); }
+  .count-in { animation: count-in 0.25s var(--ease-slide); }
+
+  .fold { transition: grid-template-rows 0.35s var(--ease-knife), opacity 0.3s, margin-bottom 0.35s var(--ease-knife); }
+  .fold[data-open='true'] > div { transition: overflow 0s 0.35s allow-discrete; }
+  .fold-enter[data-open='true'] { @starting-style { grid-template-rows: 0fr; opacity: 0; } }
+  .menu-icon > path { transition: transform 0.35s var(--ease-knife); }
+}
+
+@keyframes swap-in { from { opacity: 0; transform: translateY(0.5em); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.8); } }
+@keyframes count-in { from { opacity: 0; transform: translateY(0.6em); } }

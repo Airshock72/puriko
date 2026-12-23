@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { ExternalLink } from 'src/core/components/ExternalLink'
 import { getWhatsAppUrl } from './message'
 
+/** The closing animation finishes before the dialog is removed. */
+const CLOSE_TIME = 300
+
 export const DemoNotice = ({ message, onClose }: { message: string; onClose: () => void }) => {
   const { t } = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -13,7 +16,7 @@ export const DemoNotice = ({ message, onClose }: { message: string; onClose: () 
   }, [])
 
   return (
-    <dialog ref={dialog} onClose={onClose} aria-labelledby='demo-title' aria-describedby='demo-text' className='demo-notice'>
+    <dialog ref={dialog} onClose={() => window.setTimeout(onClose, CLOSE_TIME)} aria-labelledby='demo-title' aria-describedby='demo-text' className='demo-notice'>
       <h2 id='demo-title' className='text-2xl font-extrabold'>{t($ => $.demo.title)}</h2>
       <p id='demo-text' className='mt-3'>{t($ => $.demo.text)}</p>
       <h3 className='mt-6 text-sm font-semibold'>{t($ => $.demo.preview)}</h3>
