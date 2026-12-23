@@ -1,0 +1,29 @@
+@keyframes knife-cut {
+  from { clip-path: polygon(0 0, 0 0, -30% 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 130% 0, 100% 100%, 0 100%); }
+}
+@keyframes notice-in {
+  from { opacity: 0; transform: translateY(2rem) rotate(-1.5deg); }
+}
+
+/* Page and language changes: the new page is uncovered along one diagonal cut. */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: knife-cut 0.7s var(--ease-knife) both; }
+::view-transition-group(language-thumb) { animation-duration: 0.45s; animation-timing-function: var(--ease-knife); }
+.language-thumb { view-transition-name: language-thumb; }
+
+.theme-half { transform-origin: 50% 50%; transition: rotate 0.4s var(--ease-knife); }
+[data-theme='dark'] .theme-half { rotate: 180deg; }
+
+.pie-knife { opacity: 1; transform: scaleX(0); transform-origin: 0 0; }
+/* Set before first paint, so the pie starts whole. The first cut removes it, and so does a timer. */
+.is-uncut .pie-slice { transform: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .knife-in { animation: knife-cut 0.5s var(--ease-knife); }
+  .demo-notice[open] { animation: notice-in 0.45s var(--ease-knife); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .theme-half, .order-bar, .site-nav { transition: none !important; }
+}

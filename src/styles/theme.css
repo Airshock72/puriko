@@ -1,0 +1,61 @@
+/* FiraGO holds Georgian and Latin in one design. The files are subsets with only the characters used here. */
+@font-face { font-family: 'FiraGO'; src: url('../assets/fonts/firago-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'FiraGO'; src: url('../assets/fonts/firago-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'FiraGO'; src: url('../assets/fonts/firago-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+
+@theme {
+  --color-ground: #fffdf9;
+  --color-panel: #f3bdc8;
+  --color-tint: #fbe6e8;
+  --color-ink: #4a1218;
+  --color-soft: #743540;
+  --color-brand: #b92b22;
+  --color-action: #b92b22;
+  --color-action-strong: #96201a;
+  --color-on-action: #fffdf9;
+  --color-danger: #a81f18;
+  --color-line: #ecccd0;
+  --color-shade: #c98b97;
+
+  --font-sans: 'FiraGO', 'Noto Sans Georgian', system-ui, sans-serif;
+
+  --text-hero: clamp(2rem, 1.2rem + 3.6vw, 4.25rem);
+  --text-hero--line-height: 1.08;
+  --text-title: clamp(1.875rem, 1.4rem + 2.1vw, 3.25rem);
+  --text-title--line-height: 1.12;
+  --text-quote: clamp(1.375rem, 1.15rem + 1.1vw, 2.125rem);
+  --text-quote--line-height: 1.32;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.55;
+  --text-price: clamp(2rem, 1.6rem + 1.6vw, 3rem);
+  --text-price--line-height: 1.1;
+
+  --ease-knife: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+:root { color-scheme: light; }
+
+/* Cherry instead of black, with the yellow of melted cheese in place of the logo red. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ground: #35101a;
+  --color-panel: #4b1824;
+  --color-tint: #401420;
+  --color-ink: #fbe3e4;
+  --color-soft: #e2b3ba;
+  --color-brand: #f59aa9;
+  --color-action: #f2b84b;
+  --color-action-strong: #ffd07a;
+  --color-on-action: #35101a;
+  --color-danger: #ffb3a7;
+  --color-line: #6b2f3c;
+  --color-shade: #2a0a13;
+}
+
+@layer base {
+  html { scroll-padding-top: 4.5rem; background: var(--color-ground); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); line-height: 1.55; overflow-wrap: break-word; }
+  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+  button, label, select { cursor: pointer; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+}
