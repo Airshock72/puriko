@@ -1,6 +1,7 @@
 /* How controls move between their states. Everything here is off when the visitor asks for less motion. */
 @layer components {
-  [data-thumb] { position: relative; }
+  /* Set before the first measurement, because offsets are measured from this box. */
+  .thumb-tile, .thumb-line { position: relative; }
   [data-thumb]::before { content: ''; position: absolute; left: 0; top: 0; width: var(--thumb-w); height: var(--thumb-h); translate: var(--thumb-x) var(--thumb-y); pointer-events: none; }
   [data-thumb='off']::before { opacity: 0; scale: 0.6; }
   [data-thumb] > label { position: relative; }
