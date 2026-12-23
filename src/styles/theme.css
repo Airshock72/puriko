@@ -17,9 +17,12 @@
   --color-line: #ecccd0;
   --color-shade: #c98b97;
 
+  --color-neon: #ff3d63;
+  --color-cheese: #ffc24b;
+
   --font-sans: 'FiraGO', 'Noto Sans Georgian', system-ui, sans-serif;
 
-  --text-hero: clamp(2rem, 1.2rem + 3.6vw, 4.25rem);
+  --text-hero: clamp(2rem, 1.2rem + 3.6vw, 3.75rem);
   --text-hero--line-height: 1.08;
   --text-title: clamp(1.875rem, 1.4rem + 2.1vw, 3.25rem);
   --text-title--line-height: 1.12;
@@ -52,7 +55,23 @@
   --color-shade: #2a0a13;
 }
 
+/* The street after dark: the same in both themes, because neon needs a dark wall. */
+.night {
+  --color-ground: #240913;
+  --color-panel: #35101a;
+  --color-ink: #ffe9ea;
+  --color-soft: #e2b3ba;
+  --color-brand: #ff4d6d;
+  --color-action: #ffc24b;
+  --color-action-strong: #ffd98a;
+  --color-on-action: #240913;
+  --color-line: #5a2230;
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
 @layer base {
+  :root { --gutter: max(1.25rem, (100vw - 72rem) / 2); }
   html { scroll-padding-top: 4.5rem; background: var(--color-ground); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
   body { font-family: var(--font-sans); line-height: 1.55; overflow-wrap: break-word; }
   :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }

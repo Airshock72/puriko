@@ -1,5 +1,7 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EdgePie } from 'src/core/components/EdgePie'
+import { SliceTitle } from 'src/core/components/SliceTitle'
 import { gsap, MOTION_OK, useGSAP } from 'src/core/motion'
 import { asset } from 'src/core/helpers/format'
 
@@ -18,10 +20,11 @@ export const AboutSection = () => {
   }, { scope: section })
 
   return (
-    <section ref={section} id='about' data-section className='overflow-clip bg-panel'>
+    <section ref={section} id='about' data-section className='relative overflow-clip bg-panel'>
+      <EdgePie filling='khachapuri' count={6} side='left' top='20%' />
       <div className='page-width section grid items-center gap-12 md:grid-cols-[1fr_minmax(0,26rem)] lg:gap-24'>
         <div className='max-w-[58ch]'>
-          <h2 className='text-title font-extrabold text-balance'>{t($ => $.about.title)}</h2>
+          <SliceTitle text={t($ => $.about.title)} />
           <div className='mt-6 space-y-5 text-lead'>
             <p>{t($ => $.about.p1)}</p>
             <p>{t($ => $.about.p2)}</p>

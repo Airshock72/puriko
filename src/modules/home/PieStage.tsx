@@ -2,13 +2,15 @@ import { useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DURATION, EASE, gsap, MOTION_OK, useGSAP } from 'src/core/motion'
 import { asset } from 'src/core/helpers/format'
+import { getSlice } from 'src/core/helpers/slices'
 import { getPieId } from 'src/data/menu'
 import type { Filling, SizeId } from 'src/data/menu'
 
 const RADIUS = 46
-const REACH = 52
 /** Half the length of a knife line: it runs just past the crust on both sides. */
 const KNIFE = 49
+/** Half the length of a neon ray: from the pie to beyond the edges of any screen. */
+const RAY = 320
 const GAP = 1.6
 const SERVED_GAP = 7
 /** Drawing units per centimetre, so both squares share one scale. */
@@ -16,20 +18,9 @@ const PER_CM = 80 / 33
 
 const isRound = (size: SizeId) => size === '4' || size === '6' || size === '8'
 
-const getSlice = (index: number, count: number) => {
-  const step = 2 * Math.PI / count
-  const start = index * step - Math.PI / 2
-  const point = (angle: number, radius: number) => `${(Math.cos(angle) * radius).toFixed(2)} ${(Math.sin(angle) * radius).toFixed(2)}`
-  const gap = index === 0 ? SERVED_GAP : GAP
-  return {
-    path: `M0 0L${point(start, REACH)}A${REACH} ${REACH} 0 0 1 ${point(start + step, REACH)}Z`,
-    offset: point(start + step / 2, gap)
-  }
-}
-
 const RoundPie = ({ filling, count }: { filling: Filling; count: number }) => {
   const id = useId()
-  const slices = Array.from({ length: count }, (_, index) => ({ ...getSlice(index, count), clip: `${id}-${index}` }))
+  const slices = Array.from({ length: count }, (_, index) => ({ ...getSlice(index, count, index === 0 ? SERVED_GAP : GAP), clip: `${id}-${index}` }))
   const image = { x: -RADIUS, y: -RADIUS, width: 2 * RADIUS, height: 2 * RADIUS }
   // All shadows lie under all slices, so no slice throws a shadow over its neighbour
   return (
@@ -81,7 +72,9 @@ export const PieStage = ({ filling, size }: { filling: Filling; size: SizeId }) 
       const timeline = gsap.timeline()
       if (isRound(size)) {
         timeline
-          .fromTo('.pie-knife', { attr: { width: 0 }, opacity: 1 }, { attr: { width: 2 * KNIFE }, duration: DURATION.knife, ease: EASE.knife, stagger: 0.07 })
+          .fromTo('.pie-ray', { attr: { x: 0, width: 0 }, opacity: 0.9 }, { attr: { x: -RAY, width: 2 * RAY }, duration: 0.7, ease: EASE.settle, stagger: 0.07 }, 0)
+          .to('.pie-ray', { opacity: 0, duration: 0.9, ease: 'power1.in' }, 0.45)
+          .fromTo('.pie-knife', { attr: { width: 0 }, opacity: 1 }, { attr: { width: 2 * KNIFE }, duration: DURATION.knife, ease: EASE.knife, stagger: 0.07 }, 0)
           .addLabel('part', '-=0.12')
           .from('.pie-shade', { x: 0, y: 0, duration: DURATION.part, ease: EASE.part, stagger: 0.02 }, 'part')
           .from('.pie-slice', { x: 0, y: 0, duration: DURATION.part, ease: EASE.part, stagger: 0.02 }, 'part')
@@ -105,6 +98,11 @@ export const PieStage = ({ filling, size }: { filling: Filling; size: SizeId }) 
       {isRound(size)
         ? (
           <>
+            {Array.from({ length: count / 2 }, (_, index) => (
+              <g key={`${size}-${index}`} transform={`rotate(${index * 360 / count - 90})`}>
+                <rect className='pie-ray' x={-RAY} y='-0.25' width={2 * RAY} height='0.5' />
+              </g>
+            ))}
             <RoundPie key={`${filling}${size}`} filling={filling} count={count} />
             {Array.from({ length: count / 2 }, (_, index) => (
               <g key={`${size}-${index}`} transform={`rotate(${index * 360 / count - 90})`}>

@@ -1,0 +1,65 @@
+@layer components {
+  .rolling-line { position: relative; z-index: 2; height: 0; overflow-x: clip; pointer-events: none; }
+  /* The track is wider than the screen by one pie, so the pie leaves the screen at the end. */
+  .rolling-track { --pie: clamp(3rem, 5vw, 4.5rem); position: absolute; inset: calc(var(--pie) * -1) calc(var(--pie) * -1) auto 0; height: var(--pie); }
+  .rolling-glow { position: absolute; inset: calc(100% - 1px) calc(var(--pie) / 2) auto 0; height: 2px; border-radius: 2px; background: var(--color-neon); box-shadow: 0 0 0.6rem var(--color-neon), 0 0 1.6rem color-mix(in srgb, var(--color-neon) 50%, transparent); }
+  .rolling-pie { position: absolute; right: 0; top: 4%; width: var(--pie); max-width: none; height: var(--pie); }
+
+  /* Header links: a neon line is drawn under the word, and leaves in the same direction. */
+  .nav-line { position: absolute; inset: auto 0.75rem 0.3rem; height: 2px; border-radius: 2px; background: var(--color-neon); box-shadow: 0 0 0.5rem color-mix(in srgb, var(--color-neon) 75%, transparent); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.4s var(--ease-knife); pointer-events: none; }
+  .nav-link:is(:hover, :focus-visible) > .nav-line { transform: none; transform-origin: 0 50%; }
+
+  /* Phones and tablets: a corner of the section. Wide screens: as much as the space beside the content allows. */
+  .edge-pie { position: absolute; z-index: 0; top: -5.5rem; width: 9.5rem; pointer-events: none; }
+  .edge-pie[data-side='left'] { left: 0; translate: -50% 0; }
+  .edge-pie[data-side='right'] { right: 0; translate: 50% 0; }
+  @media (width >= 80rem) { .edge-pie { top: var(--edge-top); width: min(2 * (var(--gutter) - 1.5rem), 38rem); } }
+  .edge-ring { fill: none; stroke: var(--color-neon); stroke-width: 0.7; stroke-dasharray: 1.01; }
+  .edge-ring-halo { stroke-width: 3; opacity: 0.22; }
+
+  .pie-ray { fill: var(--color-neon); opacity: 0; }
+
+  .neon-sign { padding: 0.4rem 1.1rem 0.5rem; border: 2px solid var(--color-line); border-radius: 999px; color: var(--color-soft); font-weight: 600; }
+  .neon-sign[data-open='true'] {
+    border-color: var(--color-cheese); color: #fff3d9;
+    text-shadow: 0 0 0.5rem var(--color-cheese), 0 0 1.4rem color-mix(in srgb, var(--color-cheese) 70%, transparent);
+    box-shadow: 0 0 0.9rem color-mix(in srgb, var(--color-cheese) 45%, transparent), inset 0 0 0.9rem color-mix(in srgb, var(--color-cheese) 25%, transparent);
+  }
+  .hours-bar { background: color-mix(in srgb, var(--color-brand) 60%, transparent); }
+  [data-today='true'] .hours-bar { background: var(--color-cheese); box-shadow: 0 0 0.75rem var(--color-cheese); }
+
+  .neon-logo { display: block; width: min(100% - 2.5rem, 72rem); margin-inline: auto; padding-block: clamp(3.5rem, 8vw, 7rem) clamp(2.5rem, 5vw, 4.5rem); overflow: visible; filter: drop-shadow(0 0 0.35rem var(--color-neon)) drop-shadow(0 0 1.5rem color-mix(in srgb, var(--color-neon) 55%, transparent)); }
+  .neon-tube { fill: none; stroke: #ff8aa0; stroke-width: 8; stroke-linejoin: round; stroke-dasharray: 1.01; }
+  @media (width < 48rem) { .neon-tube { stroke-width: 14; } }
+
+  .linkedin { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--color-line); transition: color 0.2s, box-shadow 0.2s; }
+  .linkedin:hover { color: var(--color-cheese); box-shadow: inset 0 0 0 1.5px var(--color-cheese), 0 0 1rem color-mix(in srgb, var(--color-cheese) 45%, transparent); }
+
+  .back-to-top {
+    position: fixed; z-index: 25; right: 1.25rem; bottom: max(0.6rem, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+    border-radius: 999px; background: #240913; color: #ffe9ea; visibility: hidden; opacity: 0; translate: 0 1rem; transition: opacity 0.3s, translate 0.3s var(--ease-knife), visibility 0.3s, box-shadow 0.3s;
+  }
+  .back-to-top[data-shown='true'] { visibility: visible; opacity: 1; translate: 0 0; }
+  .back-to-top:hover { box-shadow: 0 0 1.5rem color-mix(in srgb, var(--color-neon) 60%, transparent); }
+  .back-to-top-ring { stroke: var(--color-neon); stroke-linecap: round; }
+  .back-to-top-slice { width: 1.5rem; height: 1.5rem; transition: translate 0.3s var(--ease-knife); }
+  .back-to-top:is(:hover, :focus-visible) .back-to-top-slice { translate: 0 -0.2rem; }
+  /* On phones the button docks into the order bar, so it never covers the content. */
+  @media (width < 48rem) { body:has(.back-to-top[data-shown='true']) .order-bar { padding-right: 4.75rem; } }
+  @media (width >= 48rem) { .back-to-top { right: 1.5rem; bottom: 1.5rem; width: 3.5rem; height: 3.5rem; } .back-to-top-slice { width: 1.9rem; height: 1.9rem; } }
+
+  /* No free space beside the content here, so the button waits until the visitor scrolls back up. */
+  @media (48rem <= width < 80rem) { .back-to-top[data-up='false']:not(:focus-visible) { visibility: hidden; opacity: 0; } }
+
+  /* Two copies of the heading, each clipped to one side of the same diagonal. */
+  .slice-title { position: relative; width: fit-content; white-space: pre-line; }
+  .slice-title > span { display: block; }
+  .slice-title.is-sliced::after { content: attr(data-text) / ''; position: absolute; inset: 0; }
+  .slice-title.is-sliced > span { clip-path: polygon(-5% -20%, 62% -20%, 42% 120%, -5% 120%); translate: calc(var(--apart) * -2.5rem) calc(var(--apart) * 1.1rem); opacity: calc(1 - var(--apart)); }
+  .slice-title.is-sliced::after { clip-path: polygon(61.7% -20%, 105% -20%, 105% 120%, 41.7% 120%); translate: calc(var(--apart) * 2.5rem) calc(var(--apart) * -1.1rem); opacity: calc(1 - var(--apart)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-line { transition: none; }
+  .back-to-top, .back-to-top * { transition: none !important; }
+}

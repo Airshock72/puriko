@@ -16,6 +16,8 @@ export const BUSINESS = {
   }
 } as const
 
+export const DEVELOPER = { linkedin: 'https://www.linkedin.com/in/gela-lomidze-b11b44206/' } as const
+
 /** Indexed like Date.getDay(): Sunday is 0. Source: Google Maps, December 2026. */
 export const HOURS: ReadonlyArray<DayHours> = [
   null,

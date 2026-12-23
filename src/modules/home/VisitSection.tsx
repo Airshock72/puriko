@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExternalLink } from 'src/core/components/ExternalLink'
+import { SliceTitle } from 'src/core/components/SliceTitle'
 import { isOpenAt } from 'src/core/helpers/clock'
 import { formatTime } from 'src/core/helpers/format'
 import { useLocale } from 'src/core/helpers/useLocale'
@@ -17,6 +18,7 @@ export const VisitSection = () => {
   const { locale } = useLocale()
   const now = useTbilisiNow()
   const section = useRef<HTMLElement>(null)
+  const isOpen = now !== null && isOpenAt(now)
   const closing = now ? HOURS[now.weekday]?.[1] : undefined
 
   useGSAP(() => {
@@ -26,10 +28,10 @@ export const VisitSection = () => {
   }, { scope: section })
 
   return (
-    <section ref={section} id='visit' data-section className='bg-tint'>
+    <section ref={section} id='visit' data-section className='night relative overflow-clip'>
       <div className='page-width section grid gap-12 lg:grid-cols-2 lg:gap-20'>
         <div>
-          <h2 className='text-title font-extrabold text-balance'>{t($ => $.visit.title)}</h2>
+          <SliceTitle text={t($ => $.visit.title)} />
           <address className='mt-4 text-lead not-italic'>
             {t($ => $.address)}<br />
             <a href={BUSINESS.phone.href} className='text-link'>{BUSINESS.phone.display}</a>
@@ -39,21 +41,21 @@ export const VisitSection = () => {
             <a href={BUSINESS.phone.href} className='button button-quiet'>{t($ => $.actions.call)}</a>
           </div>
 
-          <div className='mt-10 flex flex-wrap items-baseline justify-between gap-x-6'>
+          <div className='mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3'>
             <h3 className='text-xl font-extrabold'>{t($ => $.visit.hours)}</h3>
-            <p className='min-h-6 font-semibold'>
-              {now && (isOpenAt(now) && closing ? t($ => $.visit.openNow, { time: formatTime(closing) }) : t($ => $.visit.closedNow))}
+            <p data-open={isOpen} className={`neon-sign ${now ? '' : 'invisible'}`}>
+              {now && (isOpen && closing ? t($ => $.visit.openNow, { time: formatTime(closing) }) : t($ => $.visit.closedNow))}
             </p>
           </div>
           <dl className='hours mt-3'>
             {WEEK.map(day => {
               const hours = HOURS[day]
               return (
-                <div key={day} className={`hours-row ${now?.weekday === day ? 'font-extrabold' : ''}`}>
+                <div key={day} data-today={now?.weekday === day} className={`hours-row ${now?.weekday === day ? 'font-extrabold' : ''}`}>
                   <dt>{t($ => $.visit.days[day])}</dt>
                   <dd className='contents'>
-                    <span aria-hidden className='relative h-2 rounded-full bg-ink/10'>
-                      {hours && <span className='hours-bar absolute inset-y-0 rounded-full bg-brand' style={{ left: toPercent(hours[0]), right: `calc(100% - ${toPercent(hours[1])})` }} />}
+                    <span aria-hidden className='relative h-1.5 rounded-full bg-ink/10'>
+                      {hours && <span className='hours-bar absolute inset-y-0 rounded-full' style={{ left: toPercent(hours[0]), right: `calc(100% - ${toPercent(hours[1])})` }} />}
                     </span>
                     <span className='text-right tabular-nums'>{hours ? `${formatTime(hours[0])}–${formatTime(hours[1])}` : t($ => $.visit.closed)}</span>
                   </dd>
@@ -69,7 +71,7 @@ export const VisitSection = () => {
             src={`https://www.google.com/maps?q=${BUSINESS.geo.lat},${BUSINESS.geo.lng}&z=16&hl=${locale}&output=embed`}
             loading='lazy'
             referrerPolicy='no-referrer-when-downgrade'
-            className='min-h-80 w-full flex-1 rounded-2xl border-0 bg-panel'
+            className='bleed-right min-h-80 flex-1 rounded-3xl border-0 bg-panel'
           />
           <div className='flex flex-wrap items-center justify-between gap-4'>
             <div>

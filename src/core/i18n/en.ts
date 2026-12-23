@@ -6,7 +6,7 @@ export const en: Translation = {
   nav: { label: 'Main navigation', menu: 'Menu', about: 'About', visit: 'Visit', order: 'Order', open: 'Open navigation', close: 'Close navigation', skip: 'Skip to content', home: 'Puriko, home page' },
   theme: { dark: 'Switch to dark theme', light: 'Switch to light theme' },
   language: { label: 'Language', changed: 'The page is now in English' },
-  actions: { call: 'Call', directions: 'Directions', add: 'Add', addNamed: 'Add {{name}}', more: 'One more {{name}}', less: 'One less {{name}}', goToOrder: 'Go to order', fullMenu: 'Full menu and ingredients', newTab: 'opens in a new tab' },
+  actions: { call: 'Call', directions: 'Directions', add: 'Add', addNamed: 'Add {{name}}', more: 'One more {{name}}', less: 'One less {{name}}', goToOrder: 'Go to order', fullMenu: 'Full menu and ingredients', newTab: 'opens in a new tab', top: 'Back to top' },
   price: { now: 'Price', before: 'Regular price' },
   hero: {
     title: 'Khachapuri or lobiani?\nHow many slices?',
@@ -33,6 +33,10 @@ export const en: Translation = {
     photo: 'A slice of khabizgina being pulled away with melted cheese stretching'
   },
   reviews: { title: 'What people write on Google', translated: 'Translated from Georgian', ratings: 'Rated 5.0 on Google and 9.8 on Wolt (December 2026)' },
+  calendar: {
+    short: { 0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat' },
+    months: { 1: 'January', 2: 'February', 3: 'March', 4: 'April', 5: 'May', 6: 'June', 7: 'July', 8: 'August', 9: 'September', 10: 'October', 11: 'November', 12: 'December' }
+  },
   visit: {
     title: 'In Didube, at 6 Mirtskhulava', hours: 'Opening hours', closed: 'Closed', openNow: 'Open now until {{time}}', closedNow: 'Closed now',
     days: { 0: 'Sunday', 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday' },
@@ -40,7 +44,7 @@ export const en: Translation = {
   },
   order: {
     title: 'Order on WhatsApp', lead: 'Choose your pastries and fill in the form. WhatsApp opens with the message ready, and you tap Send.',
-    items: 'What would you like?', empty: 'Nothing chosen yet. Add something from the list or the menu.', addItem: 'Add a pastry or drink', choose: 'Choose from the list',
+    items: 'What would you like?', empty: 'Nothing chosen yet. Add something from the list or the menu.', addItem: 'Add a pastry or drink', choose: 'Choose from the list', chooseTime: 'Choose a time',
     total: 'Total', totalNote: 'The total does not include a delivery fee.', method: 'How will you get it?', pickup: 'I’ll pick it up', delivery: 'Deliver to me',
     address: 'Delivery address', date: 'Day', time: 'Time', name: 'Name', phone: 'Phone', note: 'Note (optional)',
     submit: 'Continue in WhatsApp', fallback: 'WhatsApp did not open?', fallbackLink: 'Open it with this link', orCall: 'or call us:',

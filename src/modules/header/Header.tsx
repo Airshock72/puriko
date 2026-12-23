@@ -10,6 +10,7 @@ const SECTIONS = ['menu', 'about', 'visit'] as const
 export const Header = () => {
   const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -23,14 +24,22 @@ export const Header = () => {
     return () => window.removeEventListener('keydown', onKey)
   }, [isOpen])
 
+  useEffect(() => {
+    const update = () => setIsScrolled(window.scrollY > 24)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+
   return (
-    <header className='site-header'>
+    <header className='site-header' data-scrolled={isScrolled}>
       <div className='page-width flex h-18 items-center gap-1 sm:gap-4'>
         <LocaleLink hash='top' aria-label={t($ => $.nav.home)} className='grid min-h-11 place-items-center'><Logo /></LocaleLink>
         <nav id='site-nav' aria-label={t($ => $.nav.label)} data-open={isOpen} className='site-nav'>
           {[...SECTIONS, 'order' as const].map(section => (
             <LocaleLink key={section} hash={section} onClick={() => setIsOpen(false)} className={section === 'order' ? 'button button-action' : 'nav-link'}>
               {t($ => $.nav[section])}
+              {section !== 'order' && <span aria-hidden className='nav-line' />}
             </LocaleLink>
           ))}
         </nav>

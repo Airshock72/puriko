@@ -1,0 +1,55 @@
+@layer components {
+  .field {
+    --edge: color-mix(in srgb, var(--color-ink) 50%, transparent);
+    width: 100%; min-height: 3.5rem; padding: 0.8rem 1.1rem; border: 1.5px solid var(--edge); border-radius: 1rem;
+    background: color-mix(in srgb, var(--color-panel) 20%, var(--color-ground)); color: var(--color-ink); font-size: 1rem; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  }
+  .field::placeholder { color: var(--color-soft); opacity: 1; }
+  .field:hover { --edge: var(--color-ink); }
+  .field:is(:focus-visible, [aria-expanded='true']) { --edge: var(--color-neon); outline: 2px solid var(--color-neon); outline-offset: 0; background: var(--color-ground); box-shadow: 0 0 1.4rem color-mix(in srgb, var(--color-neon) 28%, transparent); }
+  .field[aria-invalid='true'] { --edge: var(--color-danger); border-width: 2px; }
+  .field-note { display: block; min-height: 7rem; resize: none; field-sizing: content; }
+
+  .field-icon { flex: none; width: 1.35rem; height: 1.35rem; fill: none; stroke: var(--color-brand); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .field-with-icon { position: relative; }
+  .field-with-icon > .field-icon { position: absolute; left: 1.1rem; top: 50%; translate: 0 -50%; pointer-events: none; }
+  .field-with-icon > .field { padding-left: 3.2rem; }
+
+  .picker-arrow { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.25s var(--ease-knife); }
+  [aria-expanded='true'] > .picker-arrow { rotate: 180deg; }
+  .picker-list {
+    scroll-margin-block: 5rem 5.5rem;
+    position: absolute; z-index: 15; inset: calc(100% + 0.5rem) 0 auto; max-height: 21rem; overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem; border: 1.5px solid var(--color-line); border-radius: 1.25rem;
+    background: var(--color-ground); box-shadow: 0 1.25rem 3rem color-mix(in srgb, #240913 24%, transparent); scrollbar-width: thin; scrollbar-color: var(--color-shade) transparent;
+  }
+  .picker-group { position: sticky; z-index: 1; top: -0.5rem; padding: 0.75rem 0.75rem 0.4rem; background: var(--color-ground); color: var(--color-brand); font-weight: 800; }
+  .picker-option { display: flex; align-items: center; gap: 0.85rem; min-height: 3.25rem; padding: 0.4rem 0.75rem; border-radius: 0.8rem; font-weight: 600; line-height: 1.25; cursor: pointer; }
+  .picker-option[data-active='true'] { background: var(--color-tint); }
+  .picker-option[aria-selected='true'] { background: var(--color-ink); color: var(--color-ground); }
+  .picker-option[aria-selected='true'][data-active='true'] { outline: 2px solid var(--color-neon); }
+
+  .method-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 0.3rem; border-radius: 1.2rem; background: var(--color-tint); }
+  .method-switch::before { content: ''; position: absolute; inset: 0.3rem 50% 0.3rem 0.3rem; border-radius: 0.95rem; background: var(--color-ink); transition: translate 0.35s var(--ease-knife); }
+  .method-switch:has(.method-option:last-child :checked)::before { translate: 100% 0; }
+  .method-option { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.4rem 0.5rem; border-radius: 0.95rem; font-weight: 600; line-height: 1.2; transition: color 0.25s; }
+  .method-option:has(:checked) { color: var(--color-ground); }
+  .method-option:has(:checked) .field-icon { stroke: currentColor; }
+
+  .day-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem; }
+  .day-option { display: grid; place-content: center; justify-items: center; min-height: 3.75rem; border-radius: 0.9rem; background: var(--color-tint); transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; }
+  .day-option:hover { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+  .day-option:has(:disabled) { background: none; box-shadow: none; color: var(--color-soft); cursor: not-allowed; text-decoration: line-through; }
+  .day-option:has(:checked) { background: var(--color-ink); color: var(--color-ground); box-shadow: 0 0 0 2px var(--color-neon), 0 0 1.1rem color-mix(in srgb, var(--color-neon) 40%, transparent); }
+  .day-grid[data-invalid='true'] .day-option:not(:has(:disabled)) { box-shadow: inset 0 0 0 1.5px var(--color-danger); }
+  :is(.day-option, .method-option):has(:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .picker-list:not([hidden]) { animation: picker-in 0.22s var(--ease-knife); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .method-switch::before, .picker-arrow { transition: none; }
+}
+@keyframes picker-in {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+}
